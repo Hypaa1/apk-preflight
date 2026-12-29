@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="description" content="Check your Android app for forgotten secrets, test leftovers and risky settings before release. Runs in your browser; nothing is uploaded.">
+<meta name="color-scheme" content="light dark">
+<title>apk-preflight</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="web/style.css">
+</head>
+<body>
+<header>
+  <strong class="name">apk-preflight</strong>
+  <button id="lang" type="button"></button>
+</header>
+<main>
+  <h1 data-t="title"></h1>
+  <p class="lead" data-t="lead"></p>
+  <label id="drop" class="drop">
+    <input id="file" type="file" accept=".apk,.aab">
+    <span class="drop-main" data-t="choose"></span>
+    <span data-t="drop"></span>
+  </label>
+  <div class="options">
+    <label class="link"><input id="folder" type="file" webkitdirectory><span data-t="folder"></span></label>
+    <label class="link"><input id="config" type="file" accept=".json"><span id="configName"></span></label>
+  </div>
+  <p id="status" role="status"></p>
+  <section id="report" tabindex="-1" hidden></section>
+</main>
+<footer>
+  <p data-t="private"></p>
+  <a href="https://github.com/Hypaa1/apk-preflight" data-t="source"></a>
+</footer>
+<noscript>This page needs JavaScript. / Bu sayfa için JavaScript gerekir.</noscript>
+<script type="module" src="web/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,14 @@
+{
+  "name": "apk-preflight",
+  "version": "0.1.0",
+  "description": "Pre-release check for Android apps: finds forgotten secrets, test leftovers and risky settings in an APK, AAB or folder.",
+  "type": "module",
+  "bin": { "apk-preflight": "bin/apk-preflight.js" },
+  "exports": "./src/scan.js",
+  "files": ["bin", "src", "README.tr.md"],
+  "scripts": { "test": "node --test" },
+  "engines": { "node": ">=22.2" },
+  "keywords": ["android", "apk", "aab", "release", "secrets", "indie", "gamedev"],
+  "repository": { "type": "git", "url": "git+https://github.com/Hypaa1/apk-preflight.git" },
+  "license": "MIT"
+}
