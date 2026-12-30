@@ -32,7 +32,6 @@ export const RULES = {
   cleartext: { level: 'check', tr: ['Şifresiz HTTP bağlantısına izin var', 'Gerekmiyorsa usesCleartextTraffic="false" yap.'], en: ['Unencrypted HTTP is allowed', 'Set usesCleartextTraffic="false" unless you need it.'] },
   backup: { level: 'check', tr: ['Android yedeklemesi açık', 'Kayıtlar yedeğe girer. İstediğin buysa sorun değil.'], en: ['Android backup is on', 'App data goes into backups. Fine if that is what you want.'] },
   permission: { level: 'check', tr: ['Hassas izin isteniyor', 'Kullanmıyorsan kaldır; bir kütüphane eklemiş olabilir.'], en: ['Sensitive permission requested', 'Remove it if unused; a library may have added it.'] },
-  'aab-manifest': { level: 'unread', tr: ['AAB ayar dosyasına bakılmadı', 'Ayarlar için aynı sürümün APK’sını da tara.'], en: ['AAB manifest settings not checked', 'Also scan the APK of the same version.'] },
   'manifest-unread': { level: 'unread', tr: ['Ayar dosyası okunamadı', 'debuggable ve izinler gibi ayarlara bakılamadı.'], en: ['Manifest could not be read', 'Settings such as debuggable and permissions were not checked.'] },
   'setting-unread': { level: 'unread', tr: ['Ayarın değeri başka dosyada', 'Bu ayarı kendin kontrol et.'], en: ['Setting is defined in another file', 'Check this setting yourself.'] },
   'binary-unread': { level: 'unread', tr: ['Dosyanın içi okunamadı', 'Şifreli, sıkıştırılmış ya da ikili olabilir. Paketlemeden önceki klasörü de tara.'], en: ['File content not readable', 'It may be encrypted, compressed or binary. Also scan the folder you build from.'] },

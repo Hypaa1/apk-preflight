@@ -74,7 +74,6 @@ Sonra <http://127.0.0.1:8765> adresini aç. Sayfa, tarama yaparken kendi ağ ba�
 - Temiz rapor, uygulamanın güvenli olduğu anlamına gelmez.
 - Şifreli dosyaların, iç içe arşivlerin, resim ve seslerin içini göremez. Okuyamadığı dosyaları BAKILAMADI diye yazar.
 - Derlenmiş kodun içindeki yazıları okur, kodu geri çevirmez. Parçalanmış ya da çalışırken oluşturulan anahtarları kaçırır.
-- AAB’nin ayar dosyasını okumaz. Ayarlar için aynı sürümün APK’sını tara.
 - Bulduğu anahtarın çalışıp çalışmadığını denemez.
 
 ## Katkı

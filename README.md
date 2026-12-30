@@ -74,7 +74,6 @@ Rule names are the keys in [src/messages.js](src/messages.js).
 - A clean report does not mean the app is secure.
 - It cannot see inside encrypted files, nested archives, images or sounds. Unreadable files are listed as NOT READ.
 - It reads the text inside compiled code but does not decompile it. Keys that are split up or built at run time are missed.
-- It does not read AAB manifest settings. Scan an APK of the same version for those.
 - It does not test whether a found key works.
 
 For deeper security work, look at [MobSF](https://github.com/MobSF/Mobile-Security-Framework-MobSF) and [APKLeaks](https://github.com/dwisiswant0/apkleaks).

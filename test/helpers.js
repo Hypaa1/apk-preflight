@@ -99,3 +99,18 @@ export const fake = {
   github: 'gh' + 'p_' + 'a1B2c3D4e5F6'.repeat(3),
   google: 'AI' + 'za' + 'a1B2c'.repeat(7),
 };
+
+// An AAB keeps its manifest as protobuf (aapt2's XmlNode message).
+const varint = n => { const out = []; do { out.push((n % 128) | (n > 127 ? 128 : 0)); n = Math.floor(n / 128); } while (n); return Buffer.from(out); };
+const num = (id, n) => Buffer.concat([varint(id * 8), varint(n)]);
+const msg = (id, ...parts) => { const b = Buffer.concat(parts.map(p => Buffer.from(p))); return Buffer.concat([varint(id * 8 + 2), varint(b.length), b]); };
+
+export function makeProtoManifest(elements, { stripNames = false } = {}) {
+  const [[, rootAttrs] = ['', {}], ...rest] = elements;
+  const node = (tag, attrs, children = []) => msg(1, msg(3, tag), ...Object.entries(attrs).map(([k, v]) => {
+    const item = typeof v === 'boolean' ? [msg(6, msg(7, num(8, v ? 1 : 0)))] : typeof v === 'number' ? [msg(6, msg(7, num(6, v)))]
+      : typeof v === 'object' ? [msg(6, msg(1, num(2, v.ref)))] : [];
+    return msg(4, msg(2, stripNames ? '' : k), msg(3, typeof v === 'object' ? '' : String(v)), num(5, IDS[k]), ...item);
+  }), ...children.map(c => msg(5, c)));
+  return node('manifest', rootAttrs, rest.map(([tag, attrs]) => node(tag, attrs)));
+}

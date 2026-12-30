@@ -40,12 +40,12 @@ const SENSITIVE = new Set(['CAMERA', 'RECORD_AUDIO', 'ACCESS_FINE_LOCATION', 'AC
   'READ_CALENDAR', 'WRITE_CALENDAR', 'BODY_SENSORS', 'MANAGE_EXTERNAL_STORAGE', 'READ_EXTERNAL_STORAGE', 'READ_MEDIA_IMAGES',
   'READ_MEDIA_VIDEO', 'QUERY_ALL_PACKAGES', 'SYSTEM_ALERT_WINDOW', 'REQUEST_INSTALL_PACKAGES']);
 
-/** Findings in a parsed manifest: [{rule, detail?}]. */
-export function checkManifest(elements) {
+/** Findings in a parsed manifest: [{rule, detail?}]. Only the main manifest decides what a missing setting means. */
+export function checkManifest(elements, isMain = true) {
   const out = [], app = elements.find(e => e.tag === 'application')?.attrs ?? {};
   const target = elements.find(e => e.tag === 'uses-sdk')?.attrs.targetSdkVersion;
   const flag = (attr, rule, standard) => {
-    const value = app[attr] ?? standard;
+    const value = app[attr] ?? (isMain && standard);
     if (value === true) out.push({ rule });
     else if (value !== false) out.push({ rule: 'setting-unread', detail: attr });
   };

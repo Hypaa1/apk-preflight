@@ -74,11 +74,11 @@ export async function scan({ kind, files, config, skipped = [], onProgress }) {
     if (bin.isMedia(name, bytes)) { stats.media++; continue; }
 
     const text = bin.asText(bytes), manifest = /(^|\/)AndroidManifest\.xml$/.test(name);
-    if (manifest && kind === 'aab') add({ rule: 'aab-manifest', file: name });
-    else if (manifest && (kind === 'folder' || name === 'AndroidManifest.xml')) {
+    if (manifest && (kind === 'folder' || name === 'AndroidManifest.xml' || (kind === 'aab' && /^[^/]+\/manifest\//.test(name)))) {
       try {
-        const elements = bin.isBinaryXml(bytes) ? bin.readBinaryXml(bytes) : bin.readTextXml(text ?? '');
-        for (const f of checkManifest(elements)) add({ ...f, file: name });
+        const elements = kind === 'aab' ? bin.readProtoXml(bytes)
+          : bin.isBinaryXml(bytes) ? bin.readBinaryXml(bytes) : bin.readTextXml(text ?? '');
+        for (const f of checkManifest(elements, kind !== 'aab' || name.startsWith('base/'))) add({ ...f, file: name });
       } catch { add({ rule: 'manifest-unread', file: name }); }
     }
     if (text !== null) searchText(text, name, true, forbid, add);

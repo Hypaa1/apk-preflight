@@ -58,14 +58,64 @@ export function readBinaryXml(bytes) {
   return out;
 }
 
+/** Fields of one protobuf message: [[id, number | bytes]]. */
+function protoFields(bytes) {
+  const out = [];
+  let p = 0;
+  const varint = () => {
+    let n = 0;
+    for (let scale = 1, i = 0; i < 10; i++, scale *= 128) {
+      if (p >= bytes.length) break;
+      const b = bytes[p++];
+      n += (b & 0x7f) * scale;
+      if (!(b & 0x80)) return n;
+    }
+    throw new Error('bad protobuf');
+  };
+  while (p < bytes.length) {
+    const tag = varint(), id = Math.floor(tag / 8), type = tag % 8;
+    if (!id) throw new Error('bad protobuf');
+    if (type === 0) { out.push([id, varint()]); continue; }
+    const size = type === 2 ? varint() : type === 1 ? 8 : type === 5 ? 4 : NaN;
+    if (!(p + size <= bytes.length)) throw new Error('bad protobuf');
+    out.push([id, bytes.subarray(p, p += size)]);
+  }
+  return out;
+}
+
+const plainValue = s => (s === 'true' ? true : s === 'false' ? false : /^\d+$/.test(s) ? +s : /^[@$]/.test(s) ? { ref: s } : s);
+
+/** The same shape from an AAB manifest. Field numbers come from aapt2's Resources.proto. */
+export function readProtoXml(bytes) {
+  const out = [];
+  const get = (fields, id) => fields.find(f => f[0] === id)?.[1];
+  const text = (fields, id) => { const v = get(fields, id); return v === undefined ? '' : utf8.decode(v); };
+  const visit = node => {
+    const body = get(protoFields(node), 1);
+    if (!body) return; // a text node
+    const element = protoFields(body), attrs = {};
+    for (const [id, data] of element) {
+      if (id !== 4) continue;
+      const a = protoFields(data), item = get(a, 6), compiled = item ? protoFields(item) : [];
+      const prim = get(compiled, 7), flag = prim && get(protoFields(prim), 8);
+      attrs[ATTRS[get(a, 5)] ?? text(a, 2)] = flag !== undefined ? flag !== 0
+        : get(compiled, 1) ? { ref: get(protoFields(get(compiled, 1)), 2) } : plainValue(text(a, 3));
+    }
+    out.push({ tag: text(element, 3), attrs });
+    for (const [id, data] of element) if (id === 5) visit(data);
+  };
+  visit(bytes);
+  if (out[0]?.tag !== 'manifest') throw new Error('not a manifest');
+  return out;
+}
+
 /** The same shape from a source AndroidManifest.xml. */
 export function readTextXml(text) {
   const out = [];
   for (const [, tag, rest] of text.replace(/<!--[\s\S]*?-->/g, '').matchAll(/<([A-Za-z][\w:.-]*)((?:[^<>"']|"[^"]*"|'[^']*')*)>/g)) {
     const attrs = {};
     for (const [, k, a, b] of rest.matchAll(/([\w:.-]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/g)) {
-      const s = a ?? b;
-      attrs[k.replace(/^android:/, '')] = s === 'true' ? true : s === 'false' ? false : /^\d+$/.test(s) ? +s : /^[@$]/.test(s) ? { ref: s } : s;
+      attrs[k.replace(/^android:/, '')] = plainValue(a ?? b);
     }
     out.push({ tag, attrs });
   }

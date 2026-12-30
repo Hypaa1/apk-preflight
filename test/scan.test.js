@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { openArchive, scan, fromList, parseConfig } from '../src/scan.js';
 import { formatReport } from '../src/report.js';
 import { RULES } from '../src/messages.js';
-import { enc, fake, makeDex, makeManifest, makeZip, manifest } from './helpers.js';
+import { enc, fake, makeDex, makeManifest, makeProtoManifest, makeZip, manifest } from './helpers.js';
 
 const run = async (files, config) => scan({
   ...openArchive(makeZip({ 'AndroidManifest.xml': manifest(), ...files })), config: config && parseConfig(JSON.stringify(config)),
@@ -93,9 +93,39 @@ test('a damaged entry is reported and the rest is still scanned', async () => {
   assert.deepEqual(rules(await scan(openArchive(new Uint8Array(zip)))), ['read-error', 'stripe-key']);
 });
 
-test('an AAB is searched but its manifest is marked as not checked', async () => {
-  const r = await scan(openArchive(makeZip({ 'BundleConfig.pb': 'x', 'base/manifest/AndroidManifest.xml': '\x0a\x00', 'base/res/ikon.xml': '\x0a\x00', 'base/assets/a.js': fake.stripe })));
-  assert.deepEqual(rules(r), ['aab-manifest', 'stripe-key']);
+const aab = (base, files = {}) => scan(openArchive(makeZip({ 'BundleConfig.pb': 'x', 'base/manifest/AndroidManifest.xml': base, ...files })));
+
+test('an AAB manifest gives the same findings as the APK manifest', async () => {
+  const elements = [['manifest', {}], ['uses-sdk', { targetSdkVersion: 27 }],
+    ['uses-permission', { name: 'android.permission.CAMERA' }], ['uses-permission', { name: 'android.permission.INTERNET' }],
+    ['application', { debuggable: true, testOnly: true, networkSecurityConfig: { ref: 0x7f020001 } }]];
+  for (const options of [{}, { stripNames: true }]) {
+    const fromAab = await aab(makeProtoManifest(elements, options));
+    const fromApk = await scan(openArchive(makeZip({ 'AndroidManifest.xml': makeManifest(elements, options) })));
+    const plain = r => r.findings.map(f => [f.rule, f.level, f.detail]);
+    assert.deepEqual(plain(fromAab), plain(fromApk));
+    assert.deepEqual(rules(fromAab), ['backup', 'debuggable', 'permission', 'setting-unread', 'test-only']);
+  }
+});
+
+test('a clean AAB has no findings', async () => {
+  const safe = { debuggable: false, allowBackup: false, usesCleartextTraffic: false };
+  const r = await aab(makeProtoManifest([['manifest', {}], ['application', safe]]), { 'base/res/ikon.xml': '\x0a\x00' });
+  assert.deepEqual(r.findings, []);
+});
+
+test('other AAB modules are read, without assuming defaults they do not decide', async () => {
+  const safe = { allowBackup: false, usesCleartextTraffic: false };
+  const r = await aab(makeProtoManifest([['manifest', {}], ['application', safe]]), {
+    'harita/manifest/AndroidManifest.xml': makeProtoManifest([['manifest', {}], ['uses-permission', { name: 'android.permission.ACCESS_FINE_LOCATION' }], ['application', {}]]),
+  });
+  assert.equal(one(r, 'permission').file, 'harita/manifest/AndroidManifest.xml');
+  assert.equal(r.findings.length, 1);
+});
+
+test('a broken AAB manifest is reported and the rest is still searched', async () => {
+  for (const broken of ['\x0a\x00', '\x0a\x7fabc', '\xff\xff\xff'])
+    assert.deepEqual(rules(await aab(Buffer.from(broken, 'latin1'), { 'base/assets/a.js': fake.stripe })), ['manifest-unread', 'stripe-key']);
 });
 
 test('rejects files that are not Android packages', () => {

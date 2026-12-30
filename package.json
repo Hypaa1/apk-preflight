@@ -1,6 +1,6 @@
 {
   "name": "apk-preflight",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Pre-release check for Android apps: finds forgotten secrets, test leftovers and risky settings in an APK, AAB or folder.",
   "type": "module",
   "bin": { "apk-preflight": "bin/apk-preflight.js" },
